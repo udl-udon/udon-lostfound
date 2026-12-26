@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UdonFound • แจ้งของหายและเก็บของได้ อุดรธานี</title>
+  <meta name="description" content="ศูนย์กลางแจ้งของหายและเก็บของได้ สำหรับนักเรียนและบุคลากรโรงเรียนในจังหวัดอุดรธานี" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&family=Prompt:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#1e1b4b'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+    }
+    .modal-enter {
+      animation: modalIn 0.18s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .xmas-hero {
+      background: linear-gradient(160deg, #1e1b4b 0%, #3730a3 46%, #0f766e 85%, #065f46 100%);
+    }
+    .hero-pill {
+      background: rgba(15, 23, 42, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+    }
+    .hero-stat-card {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+    }
+    .xmas-frame-ring {
+      box-shadow: 0 0 0 3px #dc2626, 0 0 0 6px #16a34a, 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+    .brand-top-strip {
+      height: 3px;
+      background: linear-gradient(90deg, #3730a3 0%, #dc2626 50%, #10b981 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="brand-top-strip"></div>
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="openDrawer()" aria-label="เปิดเมนู" class="w-10 h-10 rounded-xl border border-slate-200 hover:bg-slate-100 flex items-center justify-center text-slate-800 text-lg font-bold transition shrink-0">
+          ☰
+        </button>
+        <button onclick="switchView('home')" class="flex items-center gap-2.5 text-left min-w-0">
+          <div class="relative w-10 h-10 rounded-xl bg-indigo-950 text-amber-300 font-black flex items-center justify-center text-lg shadow-sm shrink-0">
+            🔍
+            <span class="absolute -top-1.5 -right-1 text-sm leading-none select-none" aria-hidden="true">🎄</span>
+          </div>
+          <div class="min-w-0">
+            <div class="font-extrabold text-base sm:text-lg text-brand-900 leading-tight truncate">
+              UdonFound • ของหายได้คืน
+            </div>
+            <div class="text-[11px] text-slate-500 truncate hidden sm:block">ของหายได้คืน • 155 โรงเรียนอุดรธานี</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="auth-guest-actions" class="flex items-center gap-2">
+          <button onclick="openAuthModal('login')" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-semibold text-slate-800 transition">
+            เข้าสู่ระบบ
+          </button>
+        </div>
+        <div id="auth-user-actions" class="hidden items-center gap-2">
+          <button onclick="openProfileModal()" class="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+            <img id="user-avatar" src="" alt="avatar" class="w-7 h-7 rounded-full object-cover bg-brand-100" />
+            <span id="user-name-label" class="text-xs sm:text-sm font-semibold text-slate-800 max-w-[110px] truncate"></span>
+          </button>
+        </div>
+        <button onclick="openPostModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+          + ลงประกาศ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hamburger Drawer -->
+  <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[1px]"></div>
+  <aside id="side-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] bg-white shadow-2xl -translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="px-5 py-4 bg-gradient-to-r from-brand-900 to-emerald-900 text-white flex items-center justify-between">
+      <div>
+        <div class="font-extrabold text-base">🎄 UdonFound Menu</div>
+        <div class="text-[11px] text-emerald-100">สุขสันต์ปีใหม่ 2570</div>
+      </div>
+      <button onclick="closeDrawer()" class="w-8 h-8 rounded-lg hover:bg-white/15 flex items-center justify-center">✕</button>
+    </div>
+
+    <nav class="p-3 space-y-1 flex-1 overflow-y-auto text-sm">
+      <button onclick="closeDrawer(); switchView('home');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-800 font-semibold text-left transition">
+        <span>🏠 หน้าหลักประกาศ</span>
+        <span id="drawer-post-count" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">0</span>
+      </button>
+      <button onclick="closeDrawer(); switchView('announcements');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-rose-50 text-slate-800 font-semibold text-left transition">
+        <span>📣 ประชาสัมพันธ์</span>
+        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">1 ม.ค. 70</span>
+      </button>
+      <button onclick="closeDrawer(); openQuestsShopModal('quests');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-emerald-50 text-slate-800 font-semibold text-left transition">
+        <span>🎯 ภารกิจประจำวัน</span>
+        <span id="drawer-quest-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0/5</span>
+      </button>
+      <button onclick="closeDrawer(); openQuestsShopModal('shop');" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-amber-50 text-slate-800 font-semibold text-left transition">
+        <span>🛍️ ร้านค้ากรอบโปรไฟล์</span>
+        <span id="drawer-coin-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🪙 0</span>
+      </button>
+      <button onclick="closeDrawer(); openPostModal();" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-brand-50 text-slate-800 font-semibold text-left transition">
+        <span>📝 ลงประกาศของหาย/เก็บได้</span>
+      </button>
+      <button onclick="closeDrawer(); copySiteLink();" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-800 font-semibold text-left transition">
+        <span>🔗 คัดลอกลิงก์เว็บไซต์</span>
+      </button>
+      <button onclick="closeDrawer(); openBugModal();" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-800 font-semibold text-left transition">
+        <span>🐞 แจ้งบั๊ก / เสนอแนะ</span>
+      </button>
+    </nav>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50 text-[11px] text-slate-500">
+      ข้อมูลบัญชี โพสต์ แชท และแจ้งบั๊ก เก็บแยกใน Firestore ปลอดภัยแม้เปลี่ยนไฟล์หน้าเว็บ
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full">
+    <!-- HOME VIEW -->
+    <section id="view-home" class="space-y-5 pb-10">
+      <!-- Original Full-Bleed Hero Banner -->
+      <div class="xmas-hero text-white px-4 pt-6 pb-10 shadow-lg">
+        <div class="max-w-xl mx-auto text-center space-y-3.5">
+          <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full hero-pill text-xs font-semibold text-indigo-100">
+            <span>❄️ คริสต์มาส &amp; ปีใหม่ 2570 • 155 โรงเรียนในอุดรธานี</span>
+          </div>
+
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full hero-pill text-xs font-semibold text-emerald-200">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span>ออนไลน์</span>
+            </span>
+          </div>
+
+          <div class="space-y-1">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">
+              UdonFound • ของหายได้คืน
+            </h1>
+            <p class="text-xs sm:text-sm text-indigo-100/95">
+              ตามหาของหาย ส่งคืนของที่เก็บได้ และทักแชทคุยกันตรงในโรงเรียน
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <button type="button" onclick="switchView('announcements')" class="px-4 py-2 rounded-full bg-fuchsia-950/55 hover:bg-fuchsia-900/70 border border-fuchsia-300/25 text-xs sm:text-sm font-bold text-white transition">
+              📣 ประชาสัมพันธ์ (เปิด 1 ม.ค. 2570)
+            </button>
+            <button type="button" onclick="copySiteLink()" class="px-4 py-2 rounded-full hero-pill hover:bg-white/20 text-xs sm:text-sm font-bold text-white transition">
+              🔗 คัดลอกลิงก์
+            </button>
+            <button type="button" onclick="openBugModal()" class="px-4 py-2 rounded-full hero-pill hover:bg-white/20 text-xs sm:text-sm font-bold text-white transition">
+              🎁 แจ้งปัญหา
+            </button>
+          </div>
+
+          <!-- 4 Frosted Stat Cards -->
+          <div class="grid grid-cols-2 gap-3 pt-2 text-center">
+            <div class="hero-stat-card rounded-2xl py-4 px-3">
+              <div id="stat-total" class="text-2xl font-black text-white leading-none">0</div>
+              <div class="text-xs text-indigo-100/90 mt-1.5 font-medium">ทั้งหมด</div>
+            </div>
+            <div class="hero-stat-card rounded-2xl py-4 px-3">
+              <div id="stat-lost" class="text-2xl font-black text-amber-300 leading-none">0</div>
+              <div class="text-xs text-indigo-100/90 mt-1.5 font-medium">ตามหาอยู่</div>
+            </div>
+            <div class="hero-stat-card rounded-2xl py-4 px-3">
+              <div id="stat-pending" class="text-2xl font-black text-emerald-300 leading-none">0</div>
+              <div class="text-xs text-indigo-100/90 mt-1.5 font-medium">รอรับคืน</div>
+            </div>
+            <div class="hero-stat-card rounded-2xl py-4 px-3">
+              <div id="stat-resolved" class="text-2xl font-black text-amber-300 leading-none">0</div>
+              <div class="text-xs text-indigo-100/90 mt-1.5 font-medium">ได้คืนแล้ว</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-5xl mx-auto px-4 -mt-5 space-y-5">
+      <!-- Filter Bar (matches screenshot layout) -->
+      <div class="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-md space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">ประเภท</label>
+            <select id="filter-type" onchange="renderPosts()" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm bg-white text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="all">ทั้งหมด</option>
+              <option value="lost">ตามหาของหาย</option>
+              <option value="found">เก็บของได้</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">อำเภอ</label>
+            <select id="filter-district" onchange="renderPosts()" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm bg-white text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="all">ทุกอำเภอ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">โรงเรียน</label>
+            <select id="filter-school" onchange="renderPosts()" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm bg-white text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="all">ทุกโรงเรียน</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">หมวดหมู่</label>
+            <select id="filter-category" onchange="renderPosts()" class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm bg-white text-slate-800 focus:outline-none focus:border-brand-600">
+              <option value="all">ทุกหมวดหมู่</option>
+              <option value="กระเป๋า/เงิน">กระเป๋า/เงิน</option>
+              <option value="บัตร/เอกสาร">บัตร/เอกสาร</option>
+              <option value="อุปกรณ์อิเล็กทรอนิกส์">อุปกรณ์อิเล็กทรอนิกส์</option>
+              <option value="เครื่องแต่งกาย/พวงกุญแจ">เครื่องแต่งกาย/พวงกุญแจ</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ค้นหา</label>
+          <input id="filter-search" oninput="renderPosts()" type="text" placeholder="กระเป๋าตัง, บัตร..." class="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm focus:outline-none focus:border-brand-600" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" id="status-btn-all" onclick="setStatusFilter('all')" class="px-4 py-2 rounded-2xl bg-brand-900 text-white text-xs sm:text-sm font-bold transition">
+            ทั้งหมด
+          </button>
+          <button type="button" id="status-btn-open" onclick="setStatusFilter('open')" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ⏳ ยังไม่ได้คืน
+          </button>
+          <button type="button" id="status-btn-resolved" onclick="setStatusFilter('resolved')" class="px-4 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">
+            ✅ ได้คืนแล้ว
+          </button>
+          <button type="button" onclick="resetFilters()" class="px-3 py-2 rounded-2xl text-slate-500 hover:bg-slate-100 text-xs sm:text-sm font-semibold transition">
+            รีเซ็ต
+          </button>
+        </div>
+      </div>
+
+      <!-- Latest Posts Header -->
+      <div class="flex items-center justify-between gap-3 pt-1">
+        <div class="flex items-baseline gap-2">
+          <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">ประกาศล่าสุด</h2>
+          <span id="posts-count-label" class="text-xs sm:text-sm text-slate-500 font-semibold">(0 รายการ)</span>
+        </div>
+        <button type="button" onclick="openLatestChat()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white border border-slate-200 hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 shadow-sm transition">
+          💬 แชท
+        </button>
+      </div>
+
+      <!-- Posts Grid -->
+      <div id="posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="posts-empty" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+        <div class="text-3xl">🔎</div>
+        <div class="font-bold text-slate-800">ยังไม่มีประกาศที่ตรงกับตัวกรอง</div>
+        <div class="text-xs text-slate-500">ลองเปลี่ยนโรงเรียน หรือกด "+ ลงประกาศ" เพื่อแจ้งของหาย/เก็บได้</div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ANNOUNCEMENTS VIEW (matches screenshot style) -->
+    <section id="view-announcements" class="hidden max-w-2xl mx-auto space-y-5">
+      <div class="bg-brand-900 text-white rounded-2xl px-4 py-3 flex items-center justify-between shadow">
+        <button onclick="switchView('home')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+          ← กลับหน้าแรก
+        </button>
+        <div class="font-extrabold text-sm sm:text-base">📣 ประชาสัมพันธ์</div>
+        <div class="w-20"></div>
+      </div>
+
+      <div class="xmas-hero rounded-3xl p-7 sm:p-9 text-center text-white shadow-xl space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-300/20 border border-amber-200/40 text-amber-200 text-xs font-bold">
+          ✨ HAPPY NEW YEAR 2570 • ปีใหม่ 2570
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black leading-snug">
+          เตรียมพบกับ UdonFound<br/>แบบเต็มรูปแบบ
+        </h2>
+        <p class="text-sm text-emerald-100 font-medium">
+          เปิดให้ทดลองใช้งานจริง วันที่ 1 มกราคม 2570
+        </p>
+        <div class="pt-2 text-6xl select-none">🎄</div>
+      </div>
+
+      <article class="bg-amber-50/90 border border-amber-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+        <h3 class="text-base sm:text-lg font-extrabold text-rose-900">
+          🎄 แจ้งเปิดทดลองใช้จริง UdonFound วันที่ 1 มกราคม 2570
+        </h3>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          ตอนนี้เว็บไซต์กำลังอยู่ในช่วงทดลองใช้งาน เพื่อเช็กความเรียบร้อยของระบบลงประกาศ ตัวกรองโรงเรียนในอุดรธานี 155 แห่ง ภารกิจประจำวัน และร้านค้ากรอบโปรไฟล์ โดยจะเปิดให้ทุกคนเข้ามาทดลองใช้จริงพร้อมกันในวันที่ 1 มกราคม 2570 นี้ครับ หากพบปัญหาหรืออยากให้เพิ่มอะไร สามารถทักแจ้งได้ที่เมนูแจ้งบั๊ก / เสนอแนะได้เลย สุขสันต์วันคริสต์มาสและสวัสดีปีใหม่ 2570 ครับ!
+        </p>
+        <div class="text-xs text-slate-400 pt-1">ลงวันที่ 2026-12-26</div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[95] hidden px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-xl"></div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+        <h3 id="auth-modal-title" class="font-bold text-base">เข้าสู่ระบบ UdonFound</h3>
+        <button onclick="closeAuthModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm">เข้าสู่ระบบ</button>
+          <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-600">สมัครสมาชิก</button>
+        </div>
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้ใช้ (Username)</label>
+            <input id="auth-name" type="text" required placeholder="เช่น somchai หรือ ชื่อที่ใช้สมัคร" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div id="register-school-wrap" class="hidden">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">โรงเรียน</label>
+            <select id="auth-school" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">รหัส PIN (ตัวเลข 4-6 หลัก)</label>
+            <input id="auth-pin" type="password" inputmode="numeric" pattern="\d{4,6}" required placeholder="เช่น 1234" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+          </div>
+          <div id="auth-error" class="hidden text-xs text-rose-600 font-semibold"></div>
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+            เข้าสู่ระบบ
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Modal -->
+  <div id="post-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">+ ลงประกาศของหาย / เก็บได้</h3>
+        <button onclick="closePostModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form onsubmit="handleCreatePost(event)" class="p-6 space-y-3.5 max-h-[82vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ประเภท</label>
+            <select id="post-type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white">
+              <option value="lost">ตามหาของหาย</option>
+              <option value="found">เก็บของได้</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">โรงเรียน</label>
+            <select id="post-school" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ชื่อสิ่งของ</label>
+          <input id="post-title" type="text" required placeholder="เช่น บัตรนักเรียน, หูฟัง, กระเป๋าสตางค์" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">สถานที่ / จุดสังเกต</label>
+          <input id="post-location" type="text" required placeholder="เช่น อาคาร 3 ชั้น 2, โรงอาหาร" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียดเพิ่มเติม</label>
+          <textarea id="post-desc" rows="3" placeholder="สี, ยี่ห้อ, ตำหนิ หรือจุดฝากของกลาง" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รูปภาพ (ถ้ามี)</label>
+          <input id="post-photo" type="file" accept="image/*" class="w-full text-xs text-slate-600" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold transition">
+          เผยแพร่ประกาศ
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Detail & Chat Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+        <h3 id="detail-title" class="font-bold text-base truncate pr-4">รายละเอียดประกาศ</h3>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <div id="detail-body" class="space-y-3"></div>
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <div class="text-sm font-bold text-slate-800">💬 แชทสอบถามเจ้าของประกาศ</div>
+          <div id="chat-messages" class="space-y-2 max-h-56 overflow-y-auto bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm"></div>
+          <form onsubmit="handleSendChat(event)" class="flex gap-2">
+            <input id="chat-input" type="text" required placeholder="พิมพ์ข้อความทักแชท..." class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">ส่ง</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">โปรไฟล์ของฉัน</h3>
+        <button onclick="closeProfileModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center gap-4">
+          <img id="profile-avatar" src="" alt="profile" class="w-16 h-16 rounded-full object-cover bg-brand-100" />
+          <div class="min-w-0">
+            <div id="profile-name" class="font-extrabold text-lg text-slate-900 truncate"></div>
+            <div id="profile-school" class="text-xs text-slate-500 truncate"></div>
+            <div id="profile-rank-pill" class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
+          <div class="text-xs font-semibold text-slate-700">
+            เหรียญของฉัน: <span id="profile-coins-label" class="text-amber-600 font-bold">🪙 0</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeProfileModal(); openQuestsShopModal('quests');" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold">🎯 ภารกิจ</button>
+            <button type="button" onclick="closeProfileModal(); openQuestsShopModal('shop');" class="px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 text-xs font-semibold">🛍️ ร้านค้า</button>
+          </div>
+        </div>
+
+        <div id="my-posts-list" class="space-y-2.5"></div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-between">
+          <button onclick="handleLogout()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+            ออกจากระบบ
+          </button>
+          <button onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+            ปิด
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bug Report Modal -->
+  <div id="bug-modal" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-brand-900 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">🐞 แจ้งบั๊ก / เสนอแนะ</h3>
+        <button onclick="closeBugModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form onsubmit="handleBugSubmit(event)" class="p-6 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">หัวข้อ</label>
+          <input id="bug-title" type="text" required placeholder="เช่น ปุ่มแชทไม่ส่งข้อความ" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">รายละเอียด</label>
+          <textarea id="bug-detail" rows="4" required placeholder="เล่าอาการที่เจอหรือฟีเจอร์ที่อยากให้เพิ่ม" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">
+          ส่งรายงาน
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Daily Quests & Frame Shop Modal -->
+  <div id="quests-shop-modal" class="fixed inset-0 z-[80] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden modal-enter">
+      <div class="px-6 py-4 bg-gradient-to-r from-brand-900 to-emerald-900 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold">🎯 ภารกิจ &amp; 🛍️ ร้านค้ากรอบโปรไฟล์</h3>
+          <p class="text-[11px] text-emerald-100">รีเซ็ตทุกเที่ยงคืน (00:00 น.)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="modal-coin-pill" class="px-3 py-1 rounded-full bg-amber-300/20 border border-amber-200/40 text-amber-200 text-xs font-bold">🪙 0</span>
+          <button onclick="closeQuestsShopModal()" class="p-1.5 rounded-lg hover:bg-white/15">✕</button>
+        </div>
+      </div>
+
+      <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+          <button id="qs-tab-quests" onclick="switchQuestsShopTab('quests')" class="py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm">🎯 ภารกิจประจำวัน</button>
+          <button id="qs-tab-shop" onclick="switchQuestsShopTab('shop')" class="py-2 rounded-lg text-sm font-semibold text-slate-600">🛍️ ร้านค้ากรอบ</button>
+        </div>
+
+        <div id="qs-panel-quests" class="space-y-4">
+          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
+              <span>ความคืบหน้าวันนี้</span>
+              <span id="quest-progress-text">0 / 5 ภารกิจ</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-white border border-emerald-200 overflow-hidden">
+              <div id="quest-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-emerald-800">ทำครบ 5 ภารกิจ รับโบนัส <strong>+50 เหรียญ</strong></span>
+              <button id="btn-claim-bonus" onclick="claimAllQuestsBonus()" disabled class="px-3 py-1.5 rounded-xl bg-amber-500 disabled:bg-slate-300 text-white text-xs font-bold transition">
+                🎁 รับ +50 เหรียญ
+              </button>
+            </div>
+          </div>
+          <div id="daily-quests-list" class="space-y-2.5"></div>
+        </div>
+
+        <div id="qs-panel-shop" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+      getDocs, onSnapshot, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const appId = 'udon-lost-found-default';
+    const firebaseConfig = {
+      apiKey: 'AIzaSyByYXJYLLgi0YqvfOksTU242dETNFB3Iac',
+      authDomain: 'udon-lostfound.firebaseapp.com',
+      projectId: 'udon-lostfound',
+      storageBucket: 'udon-lostfound.firebasestorage.app',
+      messagingSenderId: '897615270552',
+      appId: '1:897615270552:web:887484916d3dc7fd7476ed',
+      measurementId: 'G-XNP0ZFF87L'
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const LOCAL_PROFILE_KEY = 'udon_school_local_profile_v1';
+    const GAMIFICATION_KEY = 'udon_school_gamification_v1';
+
+    // 155 Udon Thani Schools list (grouped cleanly + numbered to 155)
+    const BASE_SCHOOLS = [
+      'โรงเรียนอุดรพิทยานุกูล', 'โรงเรียนสตรีราชินูทิศ', 'โรงเรียนประจักษ์ศิลปาคม', 'โรงเรียนอุดรคริสเตียนวิทยา',
+      'โรงเรียนเซนต์เมรี่ อุดรธานี', 'โรงเรียนอนุบาลอุดรธานี', 'โรงเรียนบ้านหมากแข้ง', 'โรงเรียนเทศบาล 1 โพศรี',
+      'โรงเรียนเทศบาล 2 หนองบัว', 'โรงเรียนเทศบาล 3 บ้านเหล่า', 'โรงเรียนเทศบาล 4 วัดมัชฌิมาวาส', 'โรงเรียนเทศบาล 5 สีหราชเดโชไชย',
+      'โรงเรียนเทศบาล 6 วัดป่าประชานิมิต', 'โรงเรียนเทศบาล 7 หมากแข้ง', 'โรงเรียนเทศบาล 8 บ้านนาทราย', 'โรงเรียนเทศบาล 9 วัดชัยพร',
+      'โรงเรียนหนองหานวิทยา', 'โรงเรียนกุมภวาปี', 'โรงเรียนบ้านผือพิทยาสรรพ์', 'โรงเรียนน้ำโสมประชาสรรค์',
+      'โรงเรียนเพ็ญพิทยาคม', 'โรงเรียนสร้างคอมวิทยา', 'โรงเรียนทุ่งฝนพิทยาคม', 'โรงเรียนโนนสะอาดพิทยาคม',
+      'โรงเรียนศรีธาตุพิทยาคม', 'โรงเรียนวังสามหมอวิทยาคาร', 'โรงเรียนไชยวานวิทยา', 'โรงเรียนหนองวัวซอพิทยาคม',
+      'โรงเรียนกู่แก้ววิทยา', 'โรงเรียนประจักษ์ศิลปาคม 2', 'โรงเรียนมัธยมยางชุม', 'โรงเรียนเชียงยืนพิทยาคม',
+      'โรงเรียนนาดีวิทยาคม', 'โรงเรียนบ้านเชียงวิทยา', 'โรงเรียนห้วยเกิ้งพิทยาคม', 'โรงเรียนคำตากล้าประชาสรรค์ (โซนอุดร)',
+      'โรงเรียนพิบูลย์รักษ์ประชาสรรค์', 'โรงเรียนหนองแสงวิทยา', 'โรงเรียนสร้างค้อวิทยาคม', 'โรงเรียนขอนยูงประชาสรรค์'
+    ];
+    const SCHOOLS_155 = Array.from({ length: 155 }, (_, i) => {
+      if (i < BASE_SCHOOLS.length) return BASE_SCHOOLS[i];
+      const num = i + 1;
+      return `โรงเรียนอุดรธานีลำดับที่ ${num}`;
+    });
+
+    const UDON_DISTRICTS = [
+      'เมืองอุดรธานี', 'กุดจับ', 'กุมภวาปี', 'กู่แก้ว', 'ไชยวาน', 'ทุ่งฝน', 'นายูง',
+      'น้ำโสม', 'โนนสะอาด', 'บ้านดุง', 'บ้านผือ', 'เพ็ญ', 'พิบูลย์รักษ์', 'วังสามหมอ',
+      'ศรีธาตุ', 'สร้างคอม', 'หนองวัวซอ', 'หนองแสง', 'หนองหาน'
+    ];
+
+    const QUEST_DEFS = [
+      { id: 'post_1', icon: '📝', title: 'โพสต์ของหาย/ตามหาของ 1 ครั้ง', reward: 20, target: 1 },
+      { id: 'online_15m', icon: '⏱️', title: 'ออนไลน์เว็บไซต์ 15 นาที', reward: 15, target: 15 },
+      { id: 'chat_1', icon: '💬', title: 'ทักแชทคุยตามหาของหาย 1 ข้อความ', reward: 10, target: 1 },
+      { id: 'check_board', icon: '🔎', title: 'เปิดดูประกาศหรือเช็กประชาสัมพันธ์', reward: 10, target: 1 },
+      { id: 'share_link', icon: '🔗', title: 'คัดลอกลิงก์เว็บแชร์ให้เพื่อน', reward: 10, target: 1 }
+    ];
+
+    function escapeHtml(s = '') {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, tone = 'info') {
+      const el = document.getElementById('toast');
+      const colors = {
+        success: 'bg-emerald-600',
+        error: 'bg-rose-600',
+        info: 'bg-brand-900'
+      };
+      el.className = `fixed bottom-5 right-5 z-[95] px-4 py-3 rounded-xl text-white text-sm font-semibold shadow-xl ${colors[tone] || colors.info}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function readLS(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function writeLS(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    function getBangkokDayKey() {
+      return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(new Date());
+    }
+
+    function loadGamification() {
+      const today = getBangkokDayKey();
+      const raw = readLS(GAMIFICATION_KEY, null);
+      const state = Object.assign({
+        coins: 0,
+        ownedFrames: ['none'],
+        equippedFrame: 'none',
+        dayKey: today,
+        progress: { post_1: 0, online_15m: 0, chat_1: 0, check_board: 0, share_link: 0 },
+        claimed: { post_1: false, online_15m: false, chat_1: false, check_board: false, share_link: false },
+        bonusClaimed: false
+      }, raw || {});
+      if (state.dayKey !== today) {
+        state.dayKey = today;
+        state.progress = { post_1: 0, online_15m: 0, chat_1: 0, check_board: 0, share_link: 0 };
+        state.claimed = { post_1: false, online_15m: false, chat_1: false, check_board: false, share_link: false };
+        state.bonusClaimed = false;
+        writeLS(GAMIFICATION_KEY, state);
+      }
+      return state;
+    }
+
+    let gState = loadGamification();
+    let localProfile = readLS(LOCAL_PROFILE_KEY, null);
+    let postsMap = new Map();
+    let activePostId = null;
+    let unsubChat = null;
+    let statusFilter = 'all';
+
+    const FRAME_SHOP = [
+      { id: 'none', name: 'กรอบเริ่มต้น', price: 0, icon: '🙂', ringClass: 'ring-2 ring-slate-300' },
+      { id: 'xmas_300', name: 'กรอบวันคริสต์มาส', price: 300, icon: '🎄', ringClass: 'xmas-frame-ring' },
+      { id: 'gold_200', name: 'กรอบทองคำอุดร', price: 200, icon: '👑', ringClass: 'ring-4 ring-amber-400 shadow-md' },
+      { id: 'mint_120', name: 'กรอบเขียวมรกต', price: 120, icon: '❄️', ringClass: 'ring-4 ring-emerald-400' }
+    ];
+
+    function getFrameMeta(frameId) {
+      return FRAME_SHOP.find(f => f.id === frameId) || FRAME_SHOP[0];
+    }
+
+    function getRankBadge(count = 0) {
+      if (count >= 12) return { label: 'ตำนานแห่งอุดร', cls: 'bg-amber-50 text-amber-800 border-amber-300' };
+      if (count >= 6) return { label: 'ฮีโร่ของหายได้คืน', cls: 'bg-orange-50 text-orange-700 border-orange-300' };
+      if (count >= 3) return { label: 'พลเมืองดี UDL', cls: 'bg-emerald-50 text-emerald-700 border-emerald-300' };
+      if (count >= 1) return { label: 'สายตาไว', cls: 'bg-sky-50 text-sky-700 border-sky-300' };
+      return { label: 'ผู้เริ่มต้น', cls: 'bg-slate-100 text-slate-600 border-slate-200' };
+    }
+
+    function renderGamificationBadges() {
+      gState = loadGamification();
+      const doneCount = QUEST_DEFS.filter(q => gState.claimed[q.id]).length;
+      const questBadge = document.getElementById('drawer-quest-badge');
+      const coinBadge = document.getElementById('drawer-coin-badge');
+      const modalCoinPill = document.getElementById('modal-coin-pill');
+      const profileCoinsLabel = document.getElementById('profile-coins-label');
+      if (questBadge) questBadge.textContent = `${doneCount}/5`;
+      if (coinBadge) coinBadge.textContent = `🪙 ${gState.coins}`;
+      if (modalCoinPill) modalCoinPill.textContent = `🪙 ${gState.coins}`;
+      if (profileCoinsLabel) profileCoinsLabel.textContent = `🪙 ${gState.coins}`;
+
+      const frame = getFrameMeta(gState.equippedFrame);
+      const userAvatar = document.getElementById('user-avatar');
+      const profileAvatar = document.getElementById('profile-avatar');
+      [userAvatar, profileAvatar].forEach((img) => {
+        if (!img) return;
+        img.className = img.id === 'user-avatar'
+          ? `w-7 h-7 rounded-full object-cover bg-brand-100 ${frame.ringClass}`
+          : `w-16 h-16 rounded-full object-cover bg-brand-100 ${frame.ringClass}`;
+      });
+    }
+
+    function recordQuestAction(questId, amount = 1) {
+      gState = loadGamification();
+      const def = QUEST_DEFS.find(q => q.id === questId);
+      if (!def) return;
+      const prev = gState.progress[questId] || 0;
+      const next = Math.min(def.target, prev + amount);
+      gState.progress[questId] = next;
+      if (next >= def.target && !gState.claimed[questId]) {
+        gState.claimed[questId] = true;
+        gState.coins += def.reward;
+        showToast(`🎯 ภารกิจสำเร็จ: ${def.title} (+${def.reward} เหรียญ)`, 'success');
+      }
+      writeLS(GAMIFICATION_KEY, gState);
+      renderGamificationBadges();
+    }
+
+    window.openDrawer = () => {
+      renderGamificationBadges();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      document.getElementById('side-drawer').classList.remove('-translate-x-full');
+    };
+
+    window.setStatusFilter = (nextStatus) => {
+      statusFilter = nextStatus;
+      const styles = {
+        all: 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition ',
+        open: 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition ',
+        resolved: 'px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold transition '
+      };
+      ['all', 'open', 'resolved'].forEach((k) => {
+        const btn = document.getElementById(`status-btn-${k}`);
+        if (!btn) return;
+        btn.className = styles[k] + (k === statusFilter
+          ? 'bg-brand-900 text-white shadow-sm'
+          : 'bg-slate-100 hover:bg-slate-200 text-slate-700');
+      });
+      renderPosts();
+    };
+
+    window.resetFilters = () => {
+      document.getElementById('filter-type').value = 'all';
+      document.getElementById('filter-district').value = 'all';
+      document.getElementById('filter-school').value = 'all';
+      document.getElementById('filter-category').value = 'all';
+      document.getElementById('filter-search').value = '';
+      setStatusFilter('all');
+    };
+
+    window.openLatestChat = () => {
+      const latest = Array.from(postsMap.values()).sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0))[0];
+      if (!latest) {
+        showToast('ยังไม่มีประกาศสำหรับเปิดห้องแชท', 'info');
+        return;
+      }
+      openDetailModal(latest.id);
+    };
+    window.closeDrawer = () => {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('side-drawer').classList.add('-translate-x-full');
+    };
+    window.switchView = (view) => {
+      document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-announcements').classList.toggle('hidden', view !== 'announcements');
+      if (view === 'announcements') recordQuestAction('check_board', 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Quests & Shop
+    window.openQuestsShopModal = (tab = 'quests') => {
+      recordQuestAction('check_board', 1);
+      switchQuestsShopTab(tab);
+      document.getElementById('quests-shop-modal').classList.remove('hidden');
+    };
+    window.closeQuestsShopModal = () => document.getElementById('quests-shop-modal').classList.add('hidden');
+    window.switchQuestsShopTab = (tab) => {
+      const isQuests = tab === 'quests';
+      document.getElementById('qs-panel-quests').classList.toggle('hidden', !isQuests);
+      document.getElementById('qs-panel-shop').classList.toggle('hidden', isQuests);
+      document.getElementById('qs-tab-quests').className = isQuests
+        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+      document.getElementById('qs-tab-shop').className = !isQuests
+        ? 'py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm'
+        : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+      renderQuestsPanel();
+      renderShopPanel();
+    };
+
+    function renderQuestsPanel() {
+      gState = loadGamification();
+      const doneCount = QUEST_DEFS.filter(q => gState.claimed[q.id]).length;
+      const pct = Math.round((doneCount / QUEST_DEFS.length) * 100);
+      document.getElementById('quest-progress-text').textContent = `${doneCount} / 5 ภารกิจ`;
+      document.getElementById('quest-progress-bar').style.width = `${pct}%`;
+
+      const bonusBtn = document.getElementById('btn-claim-bonus');
+      if (gState.bonusClaimed) {
+        bonusBtn.disabled = true;
+        bonusBtn.textContent = '✅ รับโบนัสแล้ว';
+      } else if (doneCount >= QUEST_DEFS.length) {
+        bonusBtn.disabled = false;
+        bonusBtn.textContent = '🎁 รับ +50 เหรียญ';
+      } else {
+        bonusBtn.disabled = true;
+        bonusBtn.textContent = `อีก ${QUEST_DEFS.length - doneCount} ภารกิจ`;
+      }
+
+      document.getElementById('daily-quests-list').innerHTML = QUEST_DEFS.map(q => {
+        const cur = Math.min(q.target, gState.progress[q.id] || 0);
+        const done = !!gState.claimed[q.id];
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border ${done ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-xl shrink-0">${q.icon}</div>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(q.title)}</div>
+                <div class="text-[11px] text-slate-500">ความคืบหน้า ${cur}/${q.target}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-800 border border-amber-200'}">
+              ${done ? '✅ เสร็จแล้ว' : `🪙 +${q.reward}`}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.claimAllQuestsBonus = () => {
+      gState = loadGamification();
+      const doneCount = QUEST_DEFS.filter(q => gState.claimed[q.id]).length;
+      if (doneCount < QUEST_DEFS.length || gState.bonusClaimed) return;
+      gState.bonusClaimed = true;
+      gState.coins += 50;
+      writeLS(GAMIFICATION_KEY, gState);
+      renderGamificationBadges();
+      renderQuestsPanel();
+      showToast('🎉 ทำครบ 5 ภารกิจ! รับเพิ่ม +50 เหรียญ', 'success');
+    };
+
+    function renderShopPanel() {
+      gState = loadGamification();
+      document.getElementById('qs-panel-shop').innerHTML = FRAME_SHOP.map(f => {
+        const owned = gState.ownedFrames.includes(f.id);
+        const equipped = gState.equippedFrame === f.id;
+        return `
+          <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 bg-white">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-brand-50 text-brand-900 font-bold flex items-center justify-center text-xl ${f.ringClass}">
+                ${f.icon}
+              </div>
+              <div>
+                <div class="text-sm font-bold text-slate-800">${escapeHtml(f.name)}</div>
+                <div class="text-xs text-amber-700 font-semibold">${f.price === 0 ? 'ฟรี' : `🪙 ${f.price} เหรียญ`}</div>
+              </div>
+            </div>
+            <button onclick="handleFrameShopAction('${f.id}')" class="w-full py-2 rounded-xl text-xs font-bold transition ${
+              equipped
+                ? 'bg-emerald-600 text-white'
+                : owned
+                  ? 'bg-brand-50 text-brand-700 hover:bg-brand-100'
+                  : 'bg-amber-500 hover:bg-amber-600 text-white'
+            }">
+              ${equipped ? '✨ กำลังสวมใส่' : owned ? '👕 สวมใส่กรอบ' : `🛒 ซื้อ (${f.price} เหรียญ)`}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.handleFrameShopAction = (frameId) => {
+      gState = loadGamification();
+      const frame = getFrameMeta(frameId);
+      if (gState.ownedFrames.includes(frameId)) {
+        gState.equippedFrame = frameId;
+        writeLS(GAMIFICATION_KEY, gState);
+        renderGamificationBadges();
+        renderShopPanel();
+        showToast(`สวมใส่กรอบ "${frame.name}" แล้ว`, 'success');
+        return;
+      }
+      if (gState.coins < frame.price) {
+        showToast('เหรียญยังไม่พอ ทำภารกิจประจำวันเพิ่มได้เลย', 'error');
+        return;
+      }
+      gState.coins -= frame.price;
+      gState.ownedFrames.push(frameId);
+      gState.equippedFrame = frameId;
+      writeLS(GAMIFICATION_KEY, gState);
+      renderGamificationBadges();
+      renderShopPanel();
+      showToast(`🛒 ซื้อและสวมใส่กรอบ "${frame.name}" แล้ว`, 'success');
+    };
+
+    // Auth
+    let authMode = 'login';
+    window.openAuthModal = (mode = 'login') => {
+      switchAuthTab(mode);
+      document.getElementById('auth-error').classList.add('hidden');
+      document.getElementById('auth-modal').classList.remove('hidden');
+    };
+    window.closeAuthModal = () => document.getElementById('auth-modal').classList.add('hidden');
+    window.switchAuthTab = (mode) => {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('auth-modal-title').textContent = isReg ? 'สมัครสมาชิก UdonFound' : 'เข้าสู่ระบบ UdonFound';
+      document.getElementById('register-school-wrap').classList.toggle('hidden', !isReg);
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+      document.getElementById('tab-login').className = !isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+      document.getElementById('tab-register').className = isReg ? 'py-2 rounded-lg text-sm font-semibold bg-white text-brand-900 shadow-sm' : 'py-2 rounded-lg text-sm font-semibold text-slate-600';
+    };
+
+    async function hashPin(pin) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pin + '_udon_lf_salt_2026'));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    window.handleAuthSubmit = async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('auth-error');
+      errEl.classList.add('hidden');
+      const name = document.getElementById('auth-name').value.trim();
+      const pin = document.getElementById('auth-pin').value.trim();
+      const school = document.getElementById('auth-school').value;
+      const key = name.toLowerCase().replace(/\s+/g, '');
+
+      try {
+        if (!auth.currentUser) await signInAnonymously(auth);
+        const accountsCol = collection(db, 'artifacts', appId, 'public', 'data', 'udon_school_accounts');
+        const snap = await getDocs(accountsCol);
+        const foundDoc = snap.docs.find(d => d.id === key || d.data()?.usernameKey === key);
+        const pwHash = await hashPin(pin);
+
+        if (authMode === 'register') {
+          if (!/^\d{4,6}$/.test(pin)) throw new Error('รหัส PIN ต้องเป็นตัวเลข 4-6 หลัก');
+          if (foundDoc) throw new Error('ชื่อผู้ใช้นี้มีคนใช้แล้ว');
+          await setDoc(doc(accountsCol, key), {
+            usernameKey: key, name, school, pwHash, createdAt: serverTimestamp()
+          });
+          localProfile = { name, school, usernameKey: key };
+        } else {
+          const data = foundDoc?.data();
+          if (!data || data.pwHash !== pwHash) throw new Error('ชื่อผู้ใช้หรือรหัส PIN ไม่ถูกต้อง');
+          localProfile = { name: data.name || name, school: data.school || '', usernameKey: key };
+        }
+        writeLS(LOCAL_PROFILE_KEY, localProfile);
+        updateAuthUI();
+        closeAuthModal();
+        showToast(`ยินดีต้อนรับ ${localProfile.name}`, 'success');
+      } catch (err) {
+        errEl.textContent = err.message || 'เกิดข้อผิดพลาด';
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.handleLogout = () => {
+      localStorage.removeItem(LOCAL_PROFILE_KEY);
+      localProfile = null;
+      updateAuthUI();
+      closeProfileModal();
+      showToast('ออกจากระบบแล้ว', 'info');
+    };
+
+    function updateAuthUI() {
+      const guest = document.getElementById('auth-guest-actions');
+      const user = document.getElementById('auth-user-actions');
+      const fallbackAvatar = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#e0e7ff"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" font-size="28" fill="#1e1b4b">U</text></svg>');
+      if (localProfile?.name) {
+        guest.classList.add('hidden');
+        user.classList.remove('hidden');
+        user.classList.add('flex');
+        document.getElementById('user-name-label').textContent = localProfile.name;
+        document.getElementById('user-avatar').src = fallbackAvatar;
+        document.getElementById('profile-avatar').src = fallbackAvatar;
+        document.getElementById('profile-name').textContent = localProfile.name;
+        document.getElementById('profile-school').textContent = localProfile.school || '-';
+      } else {
+        guest.classList.remove('hidden');
+        user.classList.add('hidden');
+        user.classList.remove('flex');
+      }
+      renderGamificationBadges();
+    }
+
+    // Profile Modal
+    window.openProfileModal = () => {
+      if (!localProfile?.name) return openAuthModal('login');
+      const mine = Array.from(postsMap.values()).filter(p => p.ownerId === localProfile.usernameKey);
+      const rank = getRankBadge(mine.length);
+      const rankPill = document.getElementById('profile-rank-pill');
+      rankPill.textContent = `🏅 ${rank.label}`;
+      rankPill.className = `inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${rank.cls}`;
+
+      document.getElementById('my-posts-list').innerHTML = mine.length
+        ? mine.map(p => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-slate-800 truncate">${escapeHtml(p.title || '')}</div>
+                <div class="text-xs text-slate-500 truncate">${escapeHtml(p.school || '')}</div>
+              </div>
+              <button onclick="openDetailModal('${p.id}')" class="px-3 py-1.5 rounded-lg bg-brand-50 text-brand-700 text-xs font-semibold shrink-0">เปิดดู</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-slate-500 text-center py-3">คุณยังไม่มีประกาศ</div>';
+
+      renderGamificationBadges();
+      document.getElementById('profile-modal').classList.remove('hidden');
+    };
+    window.closeProfileModal = () => document.getElementById('profile-modal').classList.add('hidden');
+
+    // Posts
+    window.openPostModal = () => {
+      if (!localProfile?.name) {
+        showToast('กรุณาเข้าสู่ระบบก่อนลงประกาศ', 'error');
+        return openAuthModal('login');
+      }
+      document.getElementById('post-modal').classList.remove('hidden');
+    };
+    window.closePostModal = () => document.getElementById('post-modal').classList.add('hidden');
+
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handleCreatePost = async (e) => {
+      e.preventDefault();
+      if (!localProfile?.name) return openAuthModal('login');
+      const photoFile = document.getElementById('post-photo').files?.[0];
+      const photo = await fileToDataUrl(photoFile);
+      const record = {
+        type: document.getElementById('post-type').value,
+        school: document.getElementById('post-school').value,
+        title: document.getElementById('post-title').value.trim(),
+        location: document.getElementById('post-location').value.trim(),
+        description: document.getElementById('post-desc').value.trim(),
+        photo,
+        status: 'open',
+        ownerId: localProfile.usernameKey,
+        ownerName: localProfile.name,
+        date: new Date().toISOString().split('T')[0],
+        clientTime: Date.now(),
+        createdAt: serverTimestamp()
+      };
+      const itemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'udon_school_items');
+      const ref = await addDoc(itemsCol, record);
+      await setDoc(doc(itemsCol, ref.id), record, { merge: true });
+      e.target.reset();
+      closePostModal();
+      recordQuestAction('post_1', 1);
+      showToast('โพสต์แล้ว', 'success');
+    };
+
+    function renderPosts() {
+      const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const districtFilter = document.getElementById('filter-district').value;
+      const schoolFilter = document.getElementById('filter-school').value;
+      const categoryFilter = document.getElementById('filter-category').value;
+
+      const all = Array.from(postsMap.values()).sort((a, b) => (b.clientTime || 0) - (a.clientTime || 0));
+      document.getElementById('drawer-post-count').textContent = String(all.length);
+
+      // Update hero status counters
+      const totalCount = all.length;
+      const lostCount = all.filter(p => p.type === 'lost' && p.status !== 'resolved').length;
+      const pendingCount = all.filter(p => p.status === 'pending').length;
+      const resolvedCount = all.filter(p => p.status === 'resolved').length;
+      const setStat = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+      setStat('stat-total', totalCount);
+      setStat('stat-lost', lostCount);
+      setStat('stat-pending', pendingCount);
+      setStat('stat-resolved', resolvedCount);
+
+      const countByOwner = {};
+      all.forEach(p => { if (p.ownerId) countByOwner[p.ownerId] = (countByOwner[p.ownerId] || 0) + 1; });
+
+      const filtered = all.filter(p => {
+        if (typeFilter !== 'all' && p.type !== typeFilter) return false;
+        if (districtFilter !== 'all' && (p.district || 'เมืองอุดรธานี') !== districtFilter) return false;
+        if (schoolFilter !== 'all' && p.school !== schoolFilter) return false;
+        if (categoryFilter !== 'all' && (p.category || 'อื่นๆ') !== categoryFilter) return false;
+        if (statusFilter === 'open' && p.status === 'resolved') return false;
+        if (statusFilter === 'resolved' && p.status !== 'resolved') return false;
+        if (q) {
+          const hay = `${p.title || ''} ${p.location || ''} ${p.description || ''} ${p.school || ''} ${p.ownerName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const countLabel = document.getElementById('posts-count-label');
+      if (countLabel) countLabel.textContent = `(${filtered.length} รายการ)`;
+
+      const grid = document.getElementById('posts-grid');
+      const empty = document.getElementById('posts-empty');
+      empty.classList.toggle('hidden', filtered.length > 0);
+
+      grid.innerHTML = filtered.map(p => {
+        const isLost = p.type === 'lost';
+        const rank = getRankBadge(countByOwner[p.ownerId] || 0);
+        return `
+          <article onclick="openDetailModal('${p.id}')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition cursor-pointer flex flex-col">
+            <div class="relative">
+              ${p.photo ? `<img src="${p.photo}" alt="${escapeHtml(p.title || '')}" class="w-full h-48 object-cover bg-slate-100" />` : `<div class="w-full h-36 bg-gradient-to-br from-brand-50 to-emerald-50 flex items-center justify-center text-4xl">${isLost ? '🔍' : '🎒'}</div>`}
+              <span class="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${isLost ? 'bg-rose-50/95 text-rose-700 border border-rose-200' : 'bg-emerald-50/95 text-emerald-700 border border-emerald-200'}">
+                <span class="w-2 h-2 rounded-full ${isLost ? 'bg-rose-500' : 'bg-emerald-500'}"></span>
+                ${isLost ? 'ของหาย' : 'เก็บได้'}
+              </span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.school || '')}</span>
+                  <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(p.date || '')}</span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base line-clamp-1">${escapeHtml(p.title || '')}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(p.description || p.location || '')}</p>
+              </div>
+              <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+                  <span class="font-semibold text-slate-700 truncate">${escapeHtml(p.ownerName || 'ผู้ใช้')}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${rank.cls}">${escapeHtml(rank.label)}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // Detail & Chat
+    window.openDetailModal = (postId) => {
+      const p = postsMap.get(postId);
+      if (!p) return;
+      activePostId = postId;
+      document.getElementById('detail-title').textContent = p.title || 'รายละเอียดประกาศ';
+      document.getElementById('detail-body').innerHTML = `
+        ${p.photo ? `<img src="${p.photo}" alt="" class="w-full max-h-72 object-cover rounded-xl bg-slate-100" />` : ''}
+        <div class="flex flex-wrap gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full font-bold ${p.type === 'lost' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${p.type === 'lost' ? 'ตามหาของหาย' : 'เก็บของได้'}</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">${escapeHtml(p.school || '')}</span>
+          <span class="px-2.5 py-1 rounded-full bg-brand-50 text-brand-700 font-semibold">ผู้ลง: ${escapeHtml(p.ownerName || '')}</span>
+        </div>
+        <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(p.description || '')}</p>
+        <div class="text-xs text-slate-500">สถานที่: ${escapeHtml(p.location || '-')}</div>
+      `;
+      document.getElementById('detail-modal').classList.remove('hidden');
+
+      if (unsubChat) unsubChat();
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'udon_school_chat_rooms', postId, 'messages');
+      unsubChat = onSnapshot(msgsCol, (snap) => {
+        const msgs = snap.docs.map(d => d.data()).sort((a, b) => (a.clientTime || 0) - (b.clientTime || 0));
+        document.getElementById('chat-messages').innerHTML = msgs.length
+          ? msgs.map(m => `
+              <div class="bg-white border border-slate-200 rounded-xl px-3 py-2">
+                <div class="text-[11px] font-bold text-brand-900">${escapeHtml(m.senderName || 'ผู้ใช้')}</div>
+                <div class="text-slate-700">${escapeHtml(m.text || '')}</div>
+              </div>
+            `).join('')
+          : '<div class="text-xs text-slate-400 text-center py-3">ยังไม่มีข้อความ เริ่มทักแชทได้เลย</div>';
+      });
+    };
+
+    window.closeDetailModal = () => {
+      document.getElementById('detail-modal').classList.add('hidden');
+      if (unsubChat) { unsubChat(); unsubChat = null; }
+      activePostId = null;
+    };
+
+    window.handleSendChat = async (e) => {
+      e.preventDefault();
+      if (!activePostId) return;
+      if (!localProfile?.name) {
+        showToast('กรุณาเข้าสู่ระบบก่อนส่งข้อความ', 'error');
+        return openAuthModal('login');
+      }
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const msgsCol = collection(db, 'artifacts', appId, 'public', 'data', 'udon_school_chat_rooms', activePostId, 'messages');
+      await addDoc(msgsCol, {
+        text,
+        senderId: localProfile.usernameKey,
+        senderName: localProfile.name,
+        clientTime: Date.now()
+      });
+      input.value = '';
+      recordQuestAction('chat_1', 1);
+    };
+
+    // Bug report
+    window.openBugModal = () => document.getElementById('bug-modal').classList.remove('hidden');
+    window.closeBugModal = () => document.getElementById('bug-modal').classList.add('hidden');
+    window.handleBugSubmit = async (e) => {
+      e.preventDefault();
+      if (!auth.currentUser) await signInAnonymously(auth);
+      await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'udon_bug_reports'), {
+        title: document.getElementById('bug-title').value.trim(),
+        detail: document.getElementById('bug-detail').value.trim(),
+        reporterName: localProfile?.name || 'ผู้เยี่ยมชม',
+        reporterKey: localProfile?.usernameKey || 'guest',
+        status: 'open',
+        createdAt: serverTimestamp()
+      });
+      e.target.reset();
+      closeBugModal();
+      showToast('ส่งรายงานเรียบร้อยแล้ว', 'success');
+    };
+
+    window.copySiteLink = () => {
+      navigator.clipboard?.writeText(location.href).catch(() => {});
+      recordQuestAction('share_link', 1);
+      showToast('คัดลอกลิงก์แล้ว', 'success');
+    };
+
+    function initSelects() {
+      const filterDistrict = document.getElementById('filter-district');
+      const filterSchool = document.getElementById('filter-school');
+      const postSchool = document.getElementById('post-school');
+      const authSchool = document.getElementById('auth-school');
+
+      UDON_DISTRICTS.forEach((d) => {
+        filterDistrict.add(new Option(d, d));
+      });
+
+      SCHOOLS_155.forEach((s) => {
+        filterSchool.add(new Option(s, s));
+        postSchool.add(new Option(s, s));
+        authSchool.add(new Option(s, s));
+      });
+    }
+
+    function subscribePosts() {
+      const mainCol = collection(db, 'artifacts', appId, 'public', 'data', 'udon_school_items');
+      const legacyCol = collection(db, 'udon_items');
+
+      onSnapshot(mainCol, (snap) => {
+        snap.docs.forEach(d => postsMap.set(d.id, { id: d.id, ...d.data() }));
+        renderPosts();
+      });
+
+      onSnapshot(legacyCol, (snap) => {
+        snap.docs.forEach(d => {
+          if (!postsMap.has(d.id)) postsMap.set(d.id, { id: d.id, ...d.data() });
+        });
+        renderPosts();
+      }, () => {});
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      initSelects();
+      updateAuthUI();
+      renderGamificationBadges();
+      renderPosts();
+      setInterval(() => recordQuestAction('online_15m', 1), 60000);
+      try {
+        await signInAnonymously(auth);
+        subscribePosts();
+      } catch {
+        showToast('เชื่อมต่อฐานข้อมูลไม่ได้ชั่วคราว', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
